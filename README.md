@@ -102,4 +102,6 @@ This project is independent and is not affiliated with or endorsed by Cloud Soft
 
 License
 
-Released under the MIT License unless stated otherwise in a specific folder.
+This project is licensed under the GNU General Public License v2.0 (GPL-2.0).
+
+You are free to use, study, share and modify these signatures and tools. If you distribute modified versions, you must release them under the same licence and make the source available. See the LICENSE file for the full terms.
