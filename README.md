@@ -1,37 +1,40 @@
 CVE
 
-Custom detection signatures and exposure-checking tools for publicly disclosed vulnerabilities.
+Custom WAF signatures and exposure-checking tools for publicly disclosed vulnerabilities, with a focus on Citrix NetScaler.
 
-This repository collects detection content I write when new CVEs are published, so defenders can quickly find out whether their systems are exposed and spot attempts to exploit them. Everything here is meant to detect, not to exploit.
+When a new CVE is published, there's often a gap between disclosure and patching. This repository provides virtual-patching signatures you can drop into your Web Application Firewall to block exploitation attempts while you patch. It also includes checks to find out whether your systems are exposed. Everything here is meant to detect and block, not to exploit.
 
-What's inside
+Supported platforms
 
-Type	Description
-Network signatures	Snort / Suricata rules that flag exploitation attempts in traffic
-Log & SIEM rules	Sigma rules (and platform-specific queries) for spotting suspicious activity in logs
-File & memory signatures	YARA rules for known malicious artifacts, web shells and payloads
-Exposure checks	Nuclei templates and small scripts that safely check whether a host runs an affected version or configuration
+Platform	Format
+Citrix NetScaler (primary)	Web App Firewall custom signature XML, Responder / Rewrite policies
+ModSecurity / OWASP CRS	SecRule .conf files
+F5 BIG-IP ASM / Advanced WAF	Custom attack signatures
+Cloud WAFs (AWS WAF, Azure WAF, Cloudflare)	JSON rule definitions / expressions
+Exposure checks	Nuclei templates and scripts that safely check whether a host is affected
 
-Not every CVE will have every type of content. Each folder says what's included.
+NetScaler signatures are the priority. Other platforms are added where it's useful, so not every CVE will cover every WAF. Each CVE folder says what's included.
 
 Repository layout
 
 CVE/
 ├── 2026/
 │   └── CVE-2026-XXXXX/
-│       ├── README.md        # Summary, affected versions, references
-│       ├── suricata.rules
-│       ├── sigma.yml
-│       ├── yara.yar
-│       └── nuclei.yaml
-├── tools/                   # Shared helper scripts
+│       ├── README.md                 # Summary, affected versions, references
+│       ├── netscaler-signature.xml   # NetScaler WAF custom signature
+│       ├── netscaler-responder.txt   # NetScaler Responder policy (CLI)
+│       ├── modsecurity.conf
+│       ├── f5-asm.xml
+│       ├── aws-waf.json
+│       └── nuclei.yaml               # Exposure check
+├── tools/                            # Shared helper scripts
 └── README.md
 
-Content is grouped by year, then by CVE ID. Each CVE folder has its own README with:
+Each CVE folder has its own README with:
 
 • A short summary of the vulnerability
 • Affected products and versions
-• What each signature or check looks for
+• What each signature matches, and the action it takes (log / block)
 • Known false-positive conditions
 • Links to the advisory and vendor patch
 
@@ -42,18 +45,28 @@ Clone the repo:
 git clone https://github.com/daisystevens100/CVE.git
 cd CVE
 
-Then use the files with your existing tooling, for example:
+Citrix NetScaler
 
-# Run an exposure check with Nuclei
+Web App Firewall signatures: import the XML file into a signatures object, then bind it to your WAF profile.
+
+1. In the NetScaler GUI go to Security → NetScaler Web App Firewall → Signatures.
+2. Import the netscaler-signature.xml file, or merge it into your existing custom signatures object.
+3. Make sure the rule is enabled, and set it to Log first.
+4. Watch the logs for false positives, then switch it to Block.
+
+Responder policies: paste the commands from netscaler-responder.txt into the NetScaler CLI, then bind the policy to the relevant virtual server.
+
+Other WAFs
+
+# ModSecurity: include the rule file in your config
+Include /path/to/CVE/2026/CVE-2026-XXXXX/modsecurity.conf
+
+# Exposure check with Nuclei
 nuclei -t 2026/CVE-2026-XXXXX/nuclei.yaml -u https://target.example.com
 
-# Scan files with a YARA rule
-yara -r 2026/CVE-2026-XXXXX/yara.yar /path/to/scan
+For F5 and cloud WAFs, import the rule file using your platform's console or API.
 
-# Convert a Sigma rule for your SIEM
-sigma convert -t splunk 2026/CVE-2026-XXXXX/sigma.yml
-
-Always test rules in a staging environment before deploying them to production. Tune thresholds and filters to suit your environment.
+Always deploy in log / monitor mode first. Test in a staging environment and tune for your traffic before blocking in production.
 
 Responsible use
 
@@ -67,14 +80,17 @@ Contributing
 Issues and pull requests are welcome, especially:
 
 • False-positive / false-negative reports
-• Detection improvements or new rule formats
+• Bypasses of an existing signature (please report privately first)
+• Ports of a signature to another WAF platform
 • Corrections to affected versions or references
 
 Please follow the folder structure above and include a short README with any new CVE folder.
 
 Disclaimer
 
-This content is provided "as is", without warranty of any kind. Signatures may miss variants or flag legitimate activity. They are a supplement to patching, not a replacement for it — always apply vendor fixes where available.
+This content is provided "as is", without warranty of any kind. Signatures may miss variants or block legitimate traffic. A WAF rule is a temporary mitigation, not a fix: always apply the vendor's patch as soon as possible.
+
+This project is independent and is not affiliated with or endorsed by Cloud Software Group, Citrix, F5, or any other vendor.
 
 License
 
