@@ -4,6 +4,12 @@ Custom WAF signatures and exposure-checking tools for publicly disclosed vulnera
 
 When a new CVE is published, there's often a gap between disclosure and patching. This repository provides virtual-patching signatures you can drop into your Web Application Firewall to block exploitation attempts while you patch. It also includes checks to find out whether your systems are exposed. Everything here is meant to detect and block, not to exploit.
 
+⚠️ For security enthusiasts, not commercial deployment
+
+This is a personal project for researchers, students, home-lab users and anyone interested in WAF detection. The signatures are community-grade proof-of-concept rules. They are not a supported product, they come with no SLA, and they have not been tested against production traffic.
+
+If you protect business or customer systems, use your vendor's official signatures and guidance. Treat anything here as a starting point for your own research and testing.
+
 Supported platforms
 
 Platform	Format
@@ -87,6 +93,8 @@ Issues and pull requests are welcome, especially:
 Please follow the folder structure above and include a short README with any new CVE folder.
 
 Disclaimer
+
+This repository is for educational and research purposes only. It is not intended, tested or supported for commercial or production deployment. If you choose to use any of it in a production environment, you do so entirely at your own risk.
 
 This content is provided "as is", without warranty of any kind. Signatures may miss variants or block legitimate traffic. A WAF rule is a temporary mitigation, not a fix: always apply the vendor's patch as soon as possible.
 
